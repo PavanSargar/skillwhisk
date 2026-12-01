@@ -2,7 +2,8 @@ import Link from "next/link";
 import { CatalogBrowser, RecipeActions, type CatalogGroup } from "./components/catalog-browser";
 import { StructuredData } from "./components/structured-data";
 import { recipes } from "@/lib/catalog";
-import { categories, skillWhiskRulesLabel, type CategoryId, type Recipe } from "@/lib/catalog/recipes";
+import { recipeResourceIds } from "@/lib/catalog/prompt";
+import { categories, recipeOptions, skillWhiskRulesLabel, type CategoryId, type Recipe, type RecipeOptionValue } from "@/lib/catalog/recipes";
 import { resourceRegistry, workflowBoosters } from "@/lib/catalog/resources";
 import { homeDescription, homeTitle, pageMetadata, siteName, siteOrigin } from "@/lib/seo";
 
@@ -19,7 +20,7 @@ function RecipeRow({ recipe }: { recipe: Recipe }) {
         <p>{recipe.summary}</p>
       </div>
       <ul className="resource-strip" role="list" aria-label={`Resources for ${recipe.title}`}>
-        {[...recipe.resources, ...recipe.defaultBoosters].map((id) => {
+        {[...recipeResourceIds(recipe), ...recipe.defaultBoosters].map((id) => {
           const resource = resourceRegistry[id];
           const booster = recipe.defaultBoosters.some((boosterId) => boosterId === id);
           return (
@@ -49,6 +50,9 @@ export default function Home() {
         categories[id].name,
         recipe.stack,
         ...(recipe.rules ? [skillWhiskRulesLabel, ...recipe.rules.map(({ title }) => title)] : []),
+        ...recipe.options.flatMap(({ id }) => recipeOptions[id].values.flatMap((option: RecipeOptionValue) => [
+          option.label, ...(option.resources ?? []).map((resource) => resourceRegistry[resource].name),
+        ])),
         ...new Set([...recipe.resources, ...recipe.boosters].map((resource) => resourceRegistry[resource].name)),
       ].join(" ").toLocaleLowerCase(),
       content: <RecipeRow recipe={recipe} />,

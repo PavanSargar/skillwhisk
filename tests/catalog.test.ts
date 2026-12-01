@@ -2,10 +2,11 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { getRecipe, recipes } from "../lib/catalog";
 import { makeCustomRecipe } from "../lib/catalog/custom-recipe";
-import { composePrompt, composeReviewPrompt, defaultPromptSettings } from "../lib/catalog/prompt";
+import { composePrompt, composeReviewPrompt, defaultPromptSettings, recipeResourceIds } from "../lib/catalog/prompt";
 import { categories, recipeOptions } from "../lib/catalog/recipes";
 import { agentOptions, reaResources, resourceRegistry, workflowBoosters } from "../lib/catalog/resources";
 import { styleOptions } from "../lib/catalog/styles";
+import { skillFiles } from "../lib/catalog/skill-export";
 import { readRecipeSettings, recipeSettingsParams } from "../lib/catalog/workflow-settings";
 
 test("the catalog contains at least 100 distinct, usable recipe entries", () => {
@@ -109,6 +110,58 @@ test("review prompts use the same acceptance checks as their build prompts", () 
     assert.match(review, /Pass, Fail, or Unverified/);
     assert.doesNotMatch(review, /## Workflow|## Tools and setup/);
   }
+});
+
+test("all ten website effects carry only their own instructions, resources, and checks", () => {
+  const recipe = getRecipe("interactive-website-effects")!;
+  const effects = recipeOptions.effect.values;
+  const defaults = defaultPromptSettings(recipe);
+  assert.equal(effects.length, 10);
+  assert.equal(defaults.choices.context, "existing");
+  assert.equal(defaults.choices.effect, "particle-scatter");
+  assert.equal(readRecipeSettings(recipe, new URLSearchParams("effect=invalid")).choices.effect, "particle-scatter");
+
+  for (const effect of effects) {
+    const settings = { ...defaults, choices: { ...defaults.choices, effect: effect.value } };
+    const roundTrip = readRecipeSettings(recipe, recipeSettingsParams(recipe, settings));
+    assert.equal(roundTrip.choices.effect, effect.value);
+    const build = composePrompt(recipe, roundTrip);
+    const review = composeReviewPrompt(recipe, roundTrip);
+    const pack = skillFiles(recipe.slug, recipe, roundTrip);
+    assert.equal(pack.files[`${pack.name}/references/recipe.md`], build + "\n");
+    assert.ok(build.includes(effect.instruction));
+    assert.ok(review.includes(`Effect: ${effect.label}`));
+    assert.deepEqual(recipeResourceIds(recipe, roundTrip.choices), [...recipe.resources, ...effect.resources]);
+    for (const id of effect.resources) assert.ok(build.includes(resourceRegistry[id].url), id);
+    for (const other of effects) {
+      assert.equal(build.includes(other.instruction), other === effect, other.value);
+      assert.equal(build.includes(other.checks[0]), other === effect, other.value);
+      assert.equal(review.includes(other.checks[0]), other === effect, other.value);
+    }
+    assert.match(build, /static version for reduced motion/);
+  }
+});
+
+test("the design workflows cite Astryx and the appropriate Apple design skill", () => {
+  const starter = getRecipe("astryx-design-system-starter")!;
+  const astryx = composePrompt(starter, defaultPromptSettings(starter));
+  assert.match(astryx, /@astryxdesign\/core/);
+  assert.match(astryx, /ask before using CLI init/);
+
+  const apple = getRecipe("apple-interface-review")!;
+  const settings = { ...defaultPromptSettings(apple), choices: { "apple-platform": "macos" } };
+  const review = composePrompt(apple, settings);
+  assert.ok(review.includes(resourceRegistry["apple-hig-review"].url));
+  assert.ok(review.includes(resourceRegistry["apple-hig"].url));
+  assert.match(review, /Review against macOS conventions/);
+  assert.match(review, /leave the supplied app and design files as they are/);
+  assert.doesNotMatch(review, /Use the simplest implementation|emilkowalski\/skills/);
+  assert.match(composeReviewPrompt(apple, settings), /Review the completed design report/);
+
+  const motion = getRecipe("motion-system")!;
+  const motionPrompt = composePrompt(motion, defaultPromptSettings(motion));
+  assert.ok(motionPrompt.includes(resourceRegistry["apple-web-motion"].url));
+  assert.doesNotMatch(motionPrompt, /dickwu\/apple-design-skill/);
 });
 
 test("REA catalog and custom prompts reference only the official REA project", () => {
