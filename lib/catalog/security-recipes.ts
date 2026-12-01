@@ -2,12 +2,23 @@ import { defineRecipes } from "./recipes";
 
 export const securityRecipes = defineRecipes("security", [
   {
-    slug: "web-application-security-audit", title: "Web application security audit",
-    summary: "Review supplied app code for weaknesses in server-side controls and data handling.",
+    slug: "web-application-security-audit", title: "Basic web app security audit",
+    summary: "Review a web application’s baseline security using supplied code, configuration, and test evidence.",
     resources: ["security-best-practices", "owasp-asvs", "semgrep"],
-    workflow: "Start with the supplied route inventory and architecture. Review applicable controls for input handling, output encoding, access decisions, uploads, and sensitive data. Triangulate existing static-analysis findings with the actual code.",
-    deliverable: "A web application findings report mapped to applicable ASVS requirements.",
-    checks: ["Each issue cites the affected route or source location and the relevant control.", "Report coverage by reviewed component and distinguish code evidence from runtime unknowns."],
+    workflow: "Inventory features and trust boundaries visible in the supplied source and configuration. Assess each control using that evidence and any existing redacted captures or scan results. Cross-check reported issues against the available code and cite applicable OWASP ASVS requirements where you can verify the mapping.",
+    deliverable: "A baseline review with one row per control, its status, the evidence or gap, and a recommendation where appropriate. Lead with the highest-impact fixes and missing evidence.",
+    rules: [
+      { title: "Secrets and Git exposure", guidance: "Check that private API keys and credentials stay in server-side secret storage and out of client bundles. Review existing redacted secret-scan findings for Git exposure. If a committed secret is suspected, recommend prompt rotation or revocation and owner-led cleanup." },
+      { title: "Authentication and abuse prevention", guidance: "Check server-side authentication enforcement, secure cookie attributes for cookie-based sessions, and appropriate password hashing where the app stores passwords. Review login rate limits and relevant bot protection where public flows face abuse." },
+      { title: "Record and field access", guidance: "Check ownership and tenant authorization for reads and writes, writable-field allowlists, and sensitive fields omitted from API responses. Review row-level policies where database access depends on them. For browser-side Supabase access, check that the client uses a publishable key with least-privilege grants and row-level security on exposed tables, and that privileged keys stay server-side." },
+      { title: "Input and output handling", guidance: "Check server-side input validation, parameterized database queries, and context-appropriate output encoding. Where uploads exist, review authorization and file type, size, and storage restrictions." },
+      { title: "Data protection and HTTPS", guidance: "Review how sensitive data is encrypted at rest and in transit where applicable. Check supplied configuration and captures for HTTPS enforcement and appropriate security headers." },
+      { title: "Dependencies", guidance: "Compare supplied lockfiles or dependency inventories with existing scan and advisory results. Cite affected package versions and flag missing or stale evidence." },
+    ],
+    checks: [
+      "Record Pass, Fail, Unverified, or Not applicable for every control, with a source location, supplied evidence, or an explanation of the gap.",
+      "Use Not applicable when the supplied evidence shows the feature is absent or outside the authorized scope. Use Unverified when the evidence is insufficient to determine applicability or status, including runtime behavior inferred only from source.",
+    ],
   },
   {
     slug: "api-authorization-audit", title: "API authorization and data exposure audit",

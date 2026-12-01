@@ -1,5 +1,5 @@
 import { recipeOptions, skillWhiskRulesLabel, type Profile, type Recipe } from "@/lib/catalog/recipes";
-import { agents, resourceRegistry } from "@/lib/catalog/resources";
+import { agents, resourceRegistry, type ResourceId } from "@/lib/catalog/resources";
 import { composeReviewPrompt, type PromptSettings } from "@/lib/catalog/prompt";
 import { CopyButton } from "./copy-button";
 
@@ -13,10 +13,10 @@ const inputs: Record<Profile, string> = {
   analysis: "A permitted reference, app build, or local snapshot and the behavior you want to understand.",
 };
 
-export function RecipeOverview({ recipe, settings }: { recipe: Recipe; settings: PromptSettings }) {
+export function RecipeOverview({ recipe, settings, resources }: { recipe: Recipe; settings: PromptSettings; resources: readonly ResourceId[] }) {
   const { agent } = settings;
   const agentName = agents[agent].name;
-  const tools = [...new Set([...recipe.resources, ...settings.boosters])].map((id) => resourceRegistry[id]);
+  const tools = [...new Set([...resources, ...settings.boosters])].map((id) => resourceRegistry[id]);
   const notes = tools.flatMap((resource) => {
     const referenceOnly = agent !== "universal" && resource.documentedAgents && !resource.documentedAgents.includes(agent);
     const setup = referenceOnly ? `Reference material for ${agentName}.` : resource.setup;

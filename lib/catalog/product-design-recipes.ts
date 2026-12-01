@@ -2,6 +2,34 @@ import { defineRecipes } from "./recipes";
 
 export const designRecipes = defineRecipes("design", [
   {
+    slug: "interactive-website-effects", title: "Interactive website effects",
+    summary: "Add one interactive effect to an existing site with a still fallback for slow devices.",
+    resources: ["frontend-design", "web-guidelines", "axe"], boosters: ["playwright"],
+    options: [{ id: "context", default: "existing" }, { id: "effect" }],
+    stack: "Use the existing site's framework and only the rendering or motion tools needed for the selected effect.",
+    workflow: "Inspect the existing page and choose a single section for the selected effect. Start with meaningful HTML and a still image, diagram, or gallery. Load the enhancement only when needed. Use that static version for reduced motion, insufficient graphics support, or sustained slow frames. Pause offscreen rendering and release animation and graphics resources on exit or unmount.",
+    deliverable: "One working website effect with its still fallback, input alternatives, and device and browser verification notes.",
+    checks: ["The normal page navigation, scroll, and primary actions work with the effect active and with the fallback shown.", "Verify the still fallback with reduced motion and without usable graphics support. Report what ran on desktop and touch and which performance scenarios remain unverified."],
+  },
+  {
+    slug: "astryx-design-system-starter", title: "Astryx design system starter",
+    summary: "Build a themed React screen with Meta’s beta design system, accessible interactions, and documented states.",
+    resources: ["astryx", "react-guidance", "storybook", "web-guidelines"], boosters: ["playwright"],
+    stack: "React 19+, TypeScript, and a project-local version of Astryx compatible with the target workspace.",
+    workflow: "Confirm the workspace supports React 19+ before applying a project-local, pinned Astryx beta. Use its documented styles and theme provider, then build an original screen with navigation and a representative form. Cover focus, validation, pending, success, and failure. Verify theme and component behavior without introducing a second component system in the same flow.",
+    deliverable: "A themed Astryx screen, editable theme tokens, a functional form journey, and a short setup and verification note.",
+    checks: ["Keyboard users can navigate and submit the form with named controls, visible focus, and actionable error feedback.", "The screen works at narrow width and its theme tokens affect the expected components. Document the Astryx version used."],
+  },
+  {
+    slug: "apple-interface-review", title: "Apple interface review", style: "minimalism", profile: "audit", delivery: "design-report",
+    summary: "Review an iOS, macOS, or cross-platform interface against Apple’s Human Interface Guidelines.",
+    resources: ["apple-hig-review", "apple-hig", "apple-swiftui-sample"], options: [{ id: "apple-platform" }],
+    stack: "Use the selected platform, the supplied screen or source, and the applicable Apple Human Interface Guidelines.",
+    workflow: "Confirm the target platform and ask for the screen, screenshot, design, or code when none is supplied. Review the relevant layout, navigation, text, feedback, and accessibility behavior using Apple’s primary guidance. Cite the observed element and guideline for each finding. Distinguish platform guidance, design judgment, and behavior that needs a device or simulator to verify.",
+    deliverable: "A prioritized Apple interface review with screen references, relevant guideline links, concrete recommendations, and evidence gaps.",
+    checks: ["Each recommendation identifies the platform, affected screen or control, the observed issue, and its evidence.", "Platform-specific observations link to the applicable Apple guideline. Mark device-only behavior unverified when the available evidence cannot establish it."],
+  },
+  {
     slug: "hand-drawn-component-kit", title: "Hand-drawn component kit", style: "hand-drawn",
     summary: "Give reusable web components a sketchbook look and dependable interactions.",
     resources: ["frontend-design", "wired", "storybook", "web-guidelines"], boosters: ["21st", "playwright"],
@@ -68,7 +96,7 @@ export const designRecipes = defineRecipes("design", [
   {
     slug: "motion-system", title: "Motion system", style: "liquid-glass",
     summary: "Define practical transitions that communicate state and respect reduced motion.",
-    resources: ["frontend-design", "motion", "storybook"], boosters: ["playwright"],
+    resources: ["frontend-design", "apple-web-motion", "motion", "storybook"], boosters: ["playwright"],
     workflow: "Specify motion purpose, durations and easing. Implement a small set of state transitions and an immediate or softened fallback for reduced motion, with interruptible examples.",
     deliverable: "Motion tokens, reusable examples and a short decision guide.",
     checks: ["Rapid interactions settle at the correct final state.", "Reduced-motion mode retains each transition's relevant feedback."],

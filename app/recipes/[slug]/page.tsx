@@ -6,11 +6,9 @@ import { SaveRecipeButton } from "@/app/components/recipe-utilities";
 import { StructuredData } from "@/app/components/structured-data";
 import { getRecipe, recipes } from "@/lib/catalog";
 import { categories } from "@/lib/catalog/recipes";
-import { agents, resourceRegistry, type ResourceId } from "@/lib/catalog/resources";
 import { pageMetadata, siteOrigin } from "@/lib/seo";
 
 type PageProps = { params: Promise<{ slug: string }> };
-const compactStars = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 });
 
 export const dynamicParams = false;
 export function generateStaticParams() {
@@ -21,32 +19,6 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const recipe = getRecipe((await params).slug);
   if (!recipe) return {};
   return pageMetadata(`/recipes/${recipe.slug}`, recipe.title, recipe.summary);
-}
-
-function ResourceCard({ id, optional }: { id: ResourceId; optional: boolean }) {
-  const resource = resourceRegistry[id];
-  return (
-    <li className="resource-card">
-      <div className="resource-meta">
-        <span className="role-badge">{resource.kind}</span>
-        {resource.badge && <span className="role-badge badge-highlight">{resource.badge}</span>}
-        {optional && <span className="role-badge">Optional</span>}
-      </div>
-      <h3><a href={resource.url}>{resource.name}</a></h3>
-      <p>{resource.role}</p>
-      {resource.setup && <p className="resource-note">{resource.setup}</p>}
-      {resource.documentedAgents && (
-        <p className="resource-note">Upstream documents {resource.documentedAgents.map((agent) => agents[agent].name).join(", ")}.</p>
-      )}
-      {resource.license && <p className="resource-note">License · {resource.license}</p>}
-      {resource.githubStars && (
-        <p className="resource-note" title="Checked 22 November 2026">
-          {compactStars.format(resource.githubStars)} GitHub stars{resource.kind === "Skill" ? " on the source repository" : ""}
-        </p>
-      )}
-      {resource.setupUrl && <a className="setup-link" href={resource.setupUrl}>Setup guide for {resource.name}</a>}
-    </li>
-  );
 }
 
 export default async function RecipePage({ params }: PageProps) {
@@ -77,16 +49,6 @@ export default async function RecipePage({ params }: PageProps) {
         <SaveRecipeButton slug={recipe.slug} />
       </header>
       <RecipeConfigurator key={recipe.slug} recipe={recipe} />
-      <section className="detail-resources" aria-labelledby="resources-heading">
-        <div className="section-heading">
-          <h2 id="resources-heading">Recipe resources</h2>
-          <p>Source, setup, and compatibility details.</p>
-        </div>
-        <ul className="resource-cards" role="list">
-          {recipe.resources.map((id) => <ResourceCard key={id} id={id} optional={false} />)}
-          {recipe.boosters.map((id) => <ResourceCard key={id} id={id} optional />)}
-        </ul>
-      </section>
     </main>
   );
 }

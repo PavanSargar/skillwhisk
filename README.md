@@ -1,6 +1,6 @@
 # SkillWhisk
 
-SkillWhisk is a copy-ready library of 111 recipes across eleven categories. Each recipe includes a workflow, curated skills and repositories, and specific acceptance checks. The library shows three recipes per category at first. Expand a category to browse it, or search the entire library. Pick a UI style and copy the prompt from the library. Open a recipe to preview the Markdown and customize the brief, target agent, workflow boosters, and applicable output options.
+SkillWhisk is a copy-ready library of 114 recipes across eleven categories. Each recipe includes a workflow, curated skills and repositories, and specific acceptance checks. The library shows three recipes per category at first. Expand a category to browse it, or search the entire library. Pick a UI style and copy the prompt from the library. Open a recipe to preview the Markdown and customize the brief, target agent, workflow boosters, and applicable output options.
 
 Use **Create recipe** to start from a new brief, select tools from the catalog, add your own acceptance checks, and copy the resulting prompt. SkillWhisk saves drafts and favorites in the current browser.
 
@@ -9,6 +9,8 @@ Recipe details show the inputs, tool setup, optional fallbacks, and expected out
 After building, use **Copy review prompt** on the recipe detail page. It includes your brief, relevant settings, and the recipe’s acceptance checks so an agent can assess the result and cite evidence.
 
 The **High-retention mobile app** recipe includes six **SkillWhisk rules** for mobile engagement, from a clear default action to saved progress and user-controlled discovery.
+
+**Design & components** includes an Astryx starter, an Apple interface review, and an interactive website recipe with ten selectable effects. The effect choice controls the tools and checks in the copied prompts and skill export.
 
 The featured **Faceless short** prompt directs the receiving agent to render and return a finished MP4 in the current session. Use Codex, Claude Code, Gemini CLI, or Antigravity with access to the required render tools.
 
@@ -44,7 +46,7 @@ Canonical URLs, social previews, and the sitemap use the public SkillWhisk origi
 - Add or edit a recipe in the relevant module in [lib/catalog](lib/catalog). Use a stable slug, a distinct deliverable, specific acceptance checks, a relevant skill and repository, and a practical default style.
 - Add reusable sources and workflow boosters in [resources.ts](lib/catalog/resources.ts). Use upstream source and setup links, note prerequisites and licensing where applicable, and list agent support only when upstream documents it.
 - Add style guidance in [styles.ts](lib/catalog/styles.ts). The shared [prompt composer](lib/catalog/prompt.ts) applies styles to the intended deliverable and includes instructions for missing tools.
-- Run `npm run verify:sources` when updating source links. Record the review date and check the upstream docs for setup requirements. All 80 source and setup URLs resolved on November 22, 2026. Drawable is pending canonical source verification. The hand-drawn kit uses Wired Elements.
+- Run `npm run verify:sources` when updating source links. Record the review date and check the upstream docs for setup requirements. All 92 source and setup URLs resolved on December 1, 2026. Drawable is pending canonical source verification. The hand-drawn kit uses Wired Elements.
 - Use the upstream [Reverse Engineer Anything skill](https://github.com/morluto/rea/blob/main/.agents/skills/reverse-engineer-anything/SKILL.md) and [REA repository](https://github.com/morluto/rea) as the resources for REA catalog and custom recipes.
 
 ## Agent smoke tests

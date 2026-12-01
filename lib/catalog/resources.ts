@@ -227,6 +227,46 @@ export const resources = {
     name: "Motion", kind: "Repository", url: "https://github.com/motiondivision/motion",
     role: "Document intentional transitions, including reduced-motion behavior and interruption.", license: "MIT",
   },
+  "three-js": {
+    name: "Three.js", kind: "Repository", url: "https://github.com/mrdoob/three.js", license: "MIT",
+    role: "Render point clouds, interactive materials, and 3D scenes in the browser.",
+    setup: "Reuse the project's renderer when possible. Keep the static version available while the scene loads and when hardware acceleration is unavailable.",
+    setupUrl: "https://threejs.org/docs/",
+  },
+  "matter-js": {
+    name: "Matter.js", kind: "Repository", url: "https://github.com/liabru/matter-js", license: "MIT",
+    role: "Simulate falling, colliding, and draggable rigid bodies in a 2D scene.",
+    setup: "Initialize the physics scene on explicit activation and stop its runner when the scene closes.",
+    setupUrl: "https://brm.io/matter-js/docs/",
+  },
+  astryx: {
+    name: "Astryx by Meta", kind: "Repository", url: "https://github.com/meta/astryx", license: "MIT",
+    role: "Use the beta React 19+ design system for accessible primitives, theme tokens, and page patterns.",
+    setup: "Follow the official project-local instructions for @astryxdesign/core, pin the verified beta version, and ask before using CLI init, which can edit AGENTS.md and CLAUDE.md.",
+    setupUrl: "https://astryx.atmeta.com/",
+  },
+  "apple-hig-review": {
+    name: "Apple HIG Review · dickwu", kind: "Skill", url: "https://github.com/dickwu/apple-design-skill/blob/main/SKILL.md",
+    role: "Review Apple-platform and cross-platform interfaces against the relevant Human Interface Guidelines.",
+    setup: "Use the dickwu skill only if that source is available in the target agent. If a different apple-design skill is installed, use the linked references alongside Apple's guidelines.",
+    setupUrl: "https://github.com/dickwu/apple-design-skill", documentedAgents: ["codex", "claude-code", "antigravity"],
+    fallback: "Read the relevant Apple Human Interface Guidelines directly and cite the applicable sections.", license: "MIT (repository)",
+  },
+  "apple-web-motion": {
+    name: "Apple-style Web Motion · Emil Kowalski", kind: "Skill", url: "https://github.com/emilkowalski/skills/blob/main/skills/apple-design/SKILL.md",
+    role: "Translate Apple's interaction principles into web gestures, spring motion, and interruptible transitions.",
+    setup: "Use Emil Kowalski's apple-design skill when available. If another skill shares that name in the target agent, consult this linked source as a reference.",
+    setupUrl: "https://github.com/emilkowalski/skills", license: "MIT",
+    fallback: "Use the existing motion stack to provide immediate feedback, interruptible transitions, and a reduced-motion path.",
+  },
+  "apple-hig": {
+    name: "Apple Human Interface Guidelines", kind: "Standard", url: "https://developer.apple.com/design/human-interface-guidelines",
+    role: "Cite current Apple guidance for the platform and interface patterns being reviewed.",
+  },
+  "apple-swiftui-sample": {
+    name: "Apple SwiftUI Food Truck sample", kind: "Repository", url: "https://github.com/apple/sample-food-truck",
+    role: "Reference Apple's sample navigation and platform adaptations when the reviewed app uses SwiftUI.",
+  },
   lighthouse: {
     name: "Lighthouse", kind: "Repository", url: "https://github.com/GoogleChrome/lighthouse",
     role: "Capture comparable page performance, SEO and accessibility diagnostics.", license: "Apache-2.0",
@@ -282,6 +322,7 @@ export const resources = {
   "owasp-asvs": {
     name: "OWASP ASVS", kind: "Repository", url: "https://github.com/OWASP/ASVS",
     role: "Map observed web security controls to relevant verification requirements.",
+    setup: "Gather the in-scope source, redacted configuration, and any existing test results. Use ASVS to identify applicable controls and cite requirement IDs when the available evidence supports the mapping.",
     license: "CC-BY-SA-4.0", githubStars: 3809,
   },
   "owasp-cheatsheets": {

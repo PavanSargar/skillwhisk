@@ -1,11 +1,12 @@
 "use client";
 
-import { composePrompt, maxBriefLength, type PromptSettings } from "@/lib/catalog/prompt";
+import { composePrompt, maxBriefLength, recipeResourceIds, type PromptSettings } from "@/lib/catalog/prompt";
 import { recipeOptions, type Recipe } from "@/lib/catalog/recipes";
 import { agentOptions, resourceRegistry, type Agent, type BoosterId } from "@/lib/catalog/resources";
 import { readRecipeSettings, recipeSettingsParams } from "@/lib/catalog/workflow-settings";
 import { PromptPreview } from "./prompt-preview";
 import { RecipeOverview } from "./recipe-overview";
+import { RecipeResources } from "./recipe-resources";
 import { RecipeUtilities } from "./recipe-utilities";
 import { SelectControl } from "./select-control";
 import { StylePicker } from "./style-picker";
@@ -16,11 +17,14 @@ export function RecipeConfigurator({ recipe }: { recipe: Recipe }) {
   const storedSettings = readRecipeSettings(recipe, new URLSearchParams(draft.settings));
   const settings = { ...readRecipeSettings(recipe, shared, storedSettings), brief: draft.brief };
   const prompt = composePrompt(recipe, settings);
+  const resources = recipeResourceIds(recipe, settings.choices);
   const renderMp4 = recipe.delivery === "rendered-mp4";
   const securityAudit = recipe.profile === "security-audit";
-  const briefLabel = securityAudit ? "Audit scope" : renderMp4 ? "Video brief" : "Project brief";
+  const designReport = recipe.delivery === "design-report";
+  const briefLabel = securityAudit ? "Audit scope" : renderMp4 ? "Video brief" : designReport ? "Screen or source reference" : "Project brief";
   const briefPlaceholder = securityAudit ? "Which target and redacted evidence should the audit cover?"
-    : renderMp4 ? "What should the short be about?" : "Who is it for? What should it do?";
+    : renderMp4 ? "What should the short be about?"
+    : designReport ? "Which screen, screenshot, design, or code should the review cover?" : "Who is it for? What should it do?";
 
   function setSettings(next: PromptSettings) {
     saveDraft({ ...draft, brief: next.brief, settings: recipeSettingsParams(recipe, next).toString() });
@@ -35,7 +39,7 @@ export function RecipeConfigurator({ recipe }: { recipe: Recipe }) {
 
   return (
     <>
-      <RecipeOverview recipe={recipe} settings={settings} />
+      <RecipeOverview recipe={recipe} settings={settings} resources={resources} />
       <div className="configurator">
         <section className="config-panel" aria-labelledby="customize-heading">
           <h2 id="customize-heading">Customize the recipe</h2>
@@ -85,6 +89,7 @@ export function RecipeConfigurator({ recipe }: { recipe: Recipe }) {
             skillId={recipe.slug} recipe={recipe} settings={settings} />
         } />
       </div>
+      <RecipeResources resources={resources} boosters={recipe.boosters} />
     </>
   );
 }

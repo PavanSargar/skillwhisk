@@ -1,5 +1,14 @@
 import type { BoosterId, ResourceId } from "./resources";
 import type { StyleId } from "./styles";
+import { websiteEffects } from "./website-effects";
+
+export interface RecipeOptionValue {
+  value: string;
+  label: string;
+  instruction: string;
+  resources?: readonly ResourceId[];
+  checks?: readonly string[];
+}
 
 export const recipeOptions = {
   context: {
@@ -33,6 +42,15 @@ export const recipeOptions = {
       { value: "prototype", label: "Report and prototype", instruction: "Deliver the evidence-backed report and a small original prototype of the behaviors in scope, using permitted materials." },
     ],
   },
+  effect: { label: "Effect", values: websiteEffects },
+  "apple-platform": {
+    label: "Target platform",
+    values: [
+      { value: "ios", label: "iOS and iPadOS", instruction: "Review against iOS or iPadOS conventions as appropriate. Check touch targets, safe areas, Dynamic Type, and VoiceOver where there is evidence." },
+      { value: "macos", label: "macOS", instruction: "Review against macOS conventions. Check window behavior, menus, keyboard navigation, and accessibility where there is evidence." },
+      { value: "cross-platform", label: "Cross-platform app", instruction: "Identify the framework and target platform from the brief or source. Apply relevant Apple guidance where appropriate and distinguish framework adaptations from native requirements." },
+    ],
+  },
 } as const;
 
 export type OptionId = keyof typeof recipeOptions;
@@ -59,7 +77,7 @@ export interface RecipeDraft {
   slug: string;
   title: string;
   summary: string;
-  delivery?: "rendered-mp4";
+  delivery?: "rendered-mp4" | "design-report";
   workflow: string;
   deliverable: string;
   checks: readonly [string, string, ...string[]];
